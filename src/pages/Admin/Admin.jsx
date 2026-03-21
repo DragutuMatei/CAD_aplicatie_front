@@ -15,12 +15,46 @@ import logoImg from '../../assets/logo.svg';
 const Admin = () => {
   const navigate = useNavigate();
   const [printers, setPrinters] = useState([]);
+  const [teams, setTeams] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [toast, setToast] = useState(null);
   const [rejectionModal, setRejectionModal] = useState({ show: false, printerId: null, reason: '' });
   const [completeModal, setCompleteModal] = useState({ show: false, printerId: null, completionMessage: '' });
   const [durationModal, setDurationModal] = useState({ show: false, printerId: null, duration: '60' });
   const [updateTimeModal, setUpdateTimeModal] = useState({ show: false, printerId: null, duration: '60', reason: '' });
+
+  const fetchTeams = async () => {
+    const token = localStorage.getItem('token');
+    try {
+      const res = await fetch(`${process.env.REACT_APP_LINK_BACK}/api/admin/teams`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setTeams(data);
+      }
+    } catch (err) {
+      console.error('Eroare la aducerea echipelor:', err);
+    }
+  };
+
+  const handleToggleOwnPrinters = async (teamId, currentValue) => {
+    const token = localStorage.getItem('token');
+    try {
+      const res = await fetch(`${process.env.REACT_APP_LINK_BACK}/api/admin/teams/${teamId}/own-printers`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+        body: JSON.stringify({ ownPrinters: !currentValue })
+      });
+      if (res.ok) {
+        setTeams(prev => prev.map(t => t.id === teamId ? { ...t, ownPrinters: !currentValue } : t));
+      } else {
+        setToast({ message: 'Eroare la actualizarea flagului.', type: 'error' });
+      }
+    } catch (err) {
+      setToast({ message: 'Eroare de conexiune.', type: 'error' });
+    }
+  };
 
   const [users] = useState([
     { id: 101, name: 'Andrei Constantinescu', email: 'andrei@raptor.ro', role: 'admin' },
@@ -116,6 +150,7 @@ const Admin = () => {
 
   useEffect(() => {
     fetchPrinters();
+    fetchTeams();
     const socket = io(`${process.env.REACT_APP_LINK_BACK}`);
     socket.on('printersUpdated', () => {
       fetchPrinters();
@@ -391,25 +426,63 @@ const Admin = () => {
           </div>
         </section>
 
+        {/* SECȚIUNEA ECHIPE - IMPRIMANTE PROPRII */}
         <section className="admin-section">
           <div className="section-header">
-            <h2><Users size={24} /> Management Utilizatori (Mockup)</h2>
+            <h2><Users size={24} /> Management Echipe</h2>
+            <div className="stats">
+              Total: {teams.length} | Cu imprimante proprii: {teams.filter(t => t.ownPrinters).length}
+            </div>
           </div>
           <div className="table-container">
             <table className="admin-table">
               <thead>
                 <tr>
-                  <th>Nume Complet</th>
-                  <th>Email</th>
-                  <th>Rol Curent</th>
+                  <th>Echipă</th>
+                  <th>Status curent</th>
+                  <th style={{ textAlign: 'center' }}>AVEM IMPRIMANTE PROPRII</th>
                 </tr>
               </thead>
               <tbody>
-                {users.map(user => (
-                  <tr key={user.id}>
-                    <td className="name-col">{user.name}</td>
-                    <td>{user.email}</td>
-                    <td><span className={`role-badge ${user.role}`}>{user.role.toUpperCase()}</span></td>
+                {teams.map(team => (
+                  <tr key={team.id}>
+                    <td className="name-col">{team.name}</td>
+                    <td>
+                      <span className={`status-badge ${team.status}`}>
+                        {team.status === 'idle' && 'Liber'}
+                        {team.status === 'pending_admin' && 'Așteaptă Start'}
+                        {team.status === 'printing' && 'În Printare'}
+                        {team.status === 'done' && 'Finalizat'}
+                        {team.status === 'rejected' && 'Respins'}
+                        {!['idle','pending_admin','printing','done','rejected'].includes(team.status) && team.status}
+                      </span>
+                    </td>
+                    <td style={{ textAlign: 'center' }}>
+                      <label style={{ display: 'inline-flex', alignItems: 'center', gap: '10px', cursor: 'pointer' }}>
+                        <div
+                          onClick={() => handleToggleOwnPrinters(team.id, team.ownPrinters)}
+                          style={{
+                            width: '48px', height: '26px', borderRadius: '13px', position: 'relative',
+                            background: team.ownPrinters ? '#208A39' : '#ccc',
+                            transition: 'background 0.3s', cursor: 'pointer', flexShrink: 0
+                          }}
+                        >
+                          <div style={{
+                            position: 'absolute', top: '3px',
+                            left: team.ownPrinters ? '25px' : '3px',
+                            width: '20px', height: '20px', borderRadius: '50%',
+                            background: 'white', transition: 'left 0.3s',
+                            boxShadow: '0 1px 4px rgba(0,0,0,0.3)'
+                          }} />
+                        </div>
+                        <span style={{
+                          fontSize: '0.8rem', fontWeight: 700,
+                          color: team.ownPrinters ? '#208A39' : '#999'
+                        }}>
+                          {team.ownPrinters ? 'DA' : 'NU'}
+                        </span>
+                      </label>
+                    </td>
                   </tr>
                 ))}
               </tbody>
