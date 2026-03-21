@@ -75,6 +75,7 @@ const Admin = () => {
       const data = await res.json();
 
       if (res.status === 401 || res.status === 403) {
+        localStorage.clear();
         navigate('/login');
         return;
       }
