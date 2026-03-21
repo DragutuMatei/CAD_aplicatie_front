@@ -165,7 +165,7 @@ function Dashboard() {
               </div>
               <h2 style={{ color: "black" }}>Print Finalizat!</h2>
               <div className="reason-box" style={{ backgroundColor: "rgba(40, 167, 69, 0.15)", border: "1px solid rgba(40, 167, 69, 0.3)" }}>
-                <p>Piesa voastră a fost printată cu succes. Nu uitați să treceți pe la stand să o ridicați!</p>
+                <p>{userInfo.doneMessage || 'Piesa voastră a fost printată cu succes. Nu uitați să treceți pe la stand să o ridicați!'}</p>
               </div>
               <p className="rejection-hint">Statusul vostru este din nou Liber, puteți lansa și un alt print dacă e nevoie.</p>
               <button

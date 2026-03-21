@@ -18,7 +18,7 @@ const Admin = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [toast, setToast] = useState(null);
   const [rejectionModal, setRejectionModal] = useState({ show: false, printerId: null, reason: '' });
-  const [completeModal, setCompleteModal] = useState({ show: false, printerId: null });
+  const [completeModal, setCompleteModal] = useState({ show: false, printerId: null, completionMessage: '' });
   const [durationModal, setDurationModal] = useState({ show: false, printerId: null, duration: '60' });
   const [updateTimeModal, setUpdateTimeModal] = useState({ show: false, printerId: null, duration: '60', reason: '' });
 
@@ -212,10 +212,14 @@ const Admin = () => {
     try {
       await fetch(`${process.env.REACT_APP_LINK_BACK}/api/admin/complete/${completeModal.printerId}`, {
         method: 'PUT',
-        headers: { 'Authorization': `Bearer ${token}` }
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({ completionMessage: completeModal.completionMessage })
       });
       setToast({ message: "Imprimantă eliberată cu succes!", type: "success" });
-      setCompleteModal({ show: false, printerId: null });
+      setCompleteModal({ show: false, printerId: null, completionMessage: '' });
     } catch (err) {
       setToast({ message: "Eroare la eliberare.", type: "error" });
     }
@@ -365,8 +369,11 @@ const Admin = () => {
                           <button className="btn-repair" style={{ backgroundColor: '#ffc107', color: 'black', marginRight: '5px' }} onClick={() => handleUpdateTime(printer.id)}>
                             <RotateCcw size={18} /> Modifică Timp
                           </button>
-                          <button className="btn-repair" style={{ backgroundColor: '#dc3545', color: 'white' }} onClick={() => handleCompletePrint(printer.id)}>
+                          <button className="btn-repair" style={{ backgroundColor: '#dc3545', color: 'white', marginRight: '5px' }} onClick={() => handleCompletePrint(printer.id)}>
                             <CheckSquare size={18} /> Finalizează
+                          </button>
+                          <button className="btn-repair" style={{ backgroundColor: '#6f0000', color: 'white' }} title="Oprește printul și pune imprimanta pe mentenanță" onClick={() => toggleMaintenance(printer.id, printer.status)}>
+                            <AlertTriangle size={18} /> Oprire Urgență
                           </button>
                         </>
                       )}
@@ -427,14 +434,21 @@ const Admin = () => {
         )}
 
         {completeModal.show && (
-          <Modal title="Eliberează Imprimanta" onClose={() => setCompleteModal({ show: false, printerId: null })}
+          <Modal title="Eliberează Imprimanta" onClose={() => setCompleteModal({ show: false, printerId: null, completionMessage: '' })}
             footer={
               <>
-                <button className="btn-repair" style={{ background: '#666' }} onClick={() => setCompleteModal({ show: false, printerId: null })}>Anulează</button>
+                <button className="btn-repair" style={{ background: '#666' }} onClick={() => setCompleteModal({ show: false, printerId: null, completionMessage: '' })}>Anulează</button>
                 <button className="btn-maintenance" style={{ background: '#208A39' }} onClick={confirmCompletePrint}>Da, finalizează</button>
               </>
             }>
-            <p>Ești sigur că vrei să eliberezi această imprimantă? Echipă va putea face o nouă programare.</p>
+            <p style={{ marginBottom: '10px' }}>Ești sigur că vrei să eliberezi această imprimantă?</p>
+            <p style={{ marginBottom: '8px', fontWeight: 600, fontSize: '0.9rem' }}>Mesaj pentru echipă (opțional):</p>
+            <textarea
+              style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #ccc', minHeight: '80px', fontFamily: 'inherit', fontSize: '0.9rem', resize: 'none' }}
+              placeholder="Ex: Piesa e gata, treci pe la stand între orele 14-16!"
+              value={completeModal.completionMessage}
+              onChange={(e) => setCompleteModal({ ...completeModal, completionMessage: e.target.value })}
+            />
           </Modal>
         )}
 
