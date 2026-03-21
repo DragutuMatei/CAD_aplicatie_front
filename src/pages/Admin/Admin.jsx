@@ -136,6 +136,12 @@ const Admin = () => {
       };
 
       formattedPrinters.sort((a, b) => {
+        const isAZortrax = a.name.toLowerCase().includes('zortrax');
+        const isBZortrax = b.name.toLowerCase().includes('zortrax');
+        
+        if (isAZortrax && !isBZortrax) return 1;
+        if (!isAZortrax && isBZortrax) return -1;
+
         if (statusWeight[a.status] !== statusWeight[b.status]) {
           return statusWeight[b.status] - statusWeight[a.status];
         }

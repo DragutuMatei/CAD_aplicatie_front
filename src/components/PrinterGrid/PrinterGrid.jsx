@@ -78,8 +78,10 @@ const PrinterGrid = () => {
           fileName: ''
         };
       });
+      const normalPrinters = formattedPrinters.filter(p => !p.name.toLowerCase().includes('zortrax'));
+      const zortraxPrinters = formattedPrinters.filter(p => p.name.toLowerCase().includes('zortrax'));
 
-      setPrinters(formattedPrinters);
+      setPrinters([...normalPrinters, ...zortraxPrinters]);
     } catch (err) {
       console.error("Eroare la aducerea imprimantelor:", err);
       setToast({ message: "Eroare la aducerea imprimantelor.", type: "error" });
