@@ -314,7 +314,14 @@ const PrinterGrid = () => {
     if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
       const stlFiles = Array.from(e.dataTransfer.files).filter(file => file.name.toLowerCase().endsWith('.stl'));
       if (stlFiles.length > 0) {
-        setSelectedFiles(prev => [...prev, ...stlFiles]);
+        setSelectedFiles(prev => {
+          const combined = [...prev, ...stlFiles];
+          if (combined.length > 5) {
+            setToast({ message: "Poți încărca maxim 5 fișiere odată.", type: "warning" });
+            return combined.slice(0, 5);
+          }
+          return combined;
+        });
       } else {
         setToast({ message: "Doar fișiere .STL sunt acceptate.", type: "warning" });
       }
@@ -420,7 +427,17 @@ const PrinterGrid = () => {
                     type="file"
                     multiple
                     accept=".stl"
-                    onChange={(e) => setSelectedFiles(prev => [...prev, ...Array.from(e.target.files)])}
+                    onChange={(e) => {
+                      const stlFiles = Array.from(e.target.files).filter(file => file.name.toLowerCase().endsWith('.stl'));
+                      setSelectedFiles(prev => {
+                        const combined = [...prev, ...stlFiles];
+                        if (combined.length > 5) {
+                          setToast({ message: "Poți încărca maxim 5 fișiere odată.", type: "warning" });
+                          return combined.slice(0, 5);
+                        }
+                        return combined;
+                      });
+                    }}
                     hidden
                     id={`file-input-${printer.id}`}
                   />
@@ -445,10 +462,10 @@ const PrinterGrid = () => {
                 <div style={{ textAlign: 'center' }}>
                   <CheckCircle size={48} color="#208A39" />
                   <p>{selectedFiles.length} fișiere .STL selectate</p>
-                  <ul style={{ listStyle: 'none', padding: 0, fontSize: '0.8rem', color: '#666', maxHeight: '60px', overflowY: 'auto' }}>
-                    {selectedFiles.map((f, idx) => <li key={idx} style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{f.name}</li>)}
+                  <ul style={{ listStyle: 'none', padding: 0, fontSize: '0.82rem', color: '#666', maxHeight: '90px', overflowY: 'auto', marginBottom: '10px' }}>
+                    {selectedFiles.map((f, idx) => <li key={idx} style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', padding: '2px 0' }}>{f.name}</li>)}
                   </ul>
-                  <button style={{ background: 'none', border: 'none', color: '#dc3545', cursor: 'pointer', fontSize: '0.8rem', marginTop: '5px' }} onClick={() => setSelectedFiles([])}>Șterge tot</button>
+                  <button style={{ background: 'none', border: 'none', color: '#dc3545', cursor: 'pointer', fontSize: '0.8rem', paddingBottom: '10px' }} onClick={() => setSelectedFiles([])}>Șterge tot</button>
                 </div>
               )}
             </div>
