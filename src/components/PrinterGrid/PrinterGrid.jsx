@@ -261,7 +261,7 @@ const PrinterGrid = () => {
 
     const token = localStorage.getItem('token');
     try {
-      const res = await fetch(`${ process.env.REACT_APP_LINK_BACK } / api / queue / cancel`, {
+      const res = await fetch(`${process.env.REACT_APP_LINK_BACK}/api/queue/cancel`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
